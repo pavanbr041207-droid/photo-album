@@ -1,0 +1,7 @@
+weasyprint>=68
+pillow>=10
+pillow-heif
+numpy
+opencv-python-headless<5   # must be 4.x: OpenCV 5 wheels ship without the face-detection files
+pypdf                      # opening an album from its PDF (and tests)
+playwright                 # tests only (editor end-to-end tests): then `playwright install chromium`
