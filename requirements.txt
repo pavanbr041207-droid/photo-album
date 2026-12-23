@@ -1,0 +1,6 @@
+weasyprint>=68
+pillow>=10
+pillow-heif
+numpy
+opencv-python-headless<5
+pypdf
