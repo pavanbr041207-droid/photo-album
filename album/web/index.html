@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Album editor</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<div id="top">
+  <b>Album editor</b>
+  <label>Title <input id="f-title" class="t"></label>
+  <label>Subtitle <input id="f-sub" class="t"></label>
+  <label>Paper <select id="f-paper"></select></label>
+  <label>Per page <select id="f-per"></select></label>
+  <label>Pattern <input id="f-pat" class="t" style="width:80px" placeholder="4,3,1"></label>
+  <label>Photo size <select id="f-psize"></select></label>
+  <label>Theme <select id="f-theme"></select></label>
+  <button id="b-reflow" title="Apply the settings above and re-flow every page you have not edited or locked">Apply &amp; re-flow</button>
+  <span id="save">Loaded</span>
+</div>
+<div id="top2">
+  <label>Leave out <select id="f-junk" title="Screenshots, blurry, tiny, document-like photos are left out. Nothing is deleted."><option>off</option><option>light</option><option>normal</option><option>strict</option></select></label>
+  <label>Best <input id="f-best" type="number" min="0" style="width:60px" placeholder="all" title="Use only the best N photos"></label>
+  <label>Min stars <select id="f-minstars"><option value="">any</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+  <label>Layout <select id="f-engine"><option value="fill">Fill pages</option><option value="classic">Classic templates</option></select></label>
+  <label>Margins <select id="f-margin"><option>tight</option><option>normal</option><option>loose</option></select></label>
+  <label>Gap <select id="f-gap"><option>tight</option><option>normal</option><option>loose</option></select></label>
+  <span style="flex:1"></span>
+  <label>PDF size <select id="f-size"></select></label>
+  <input id="f-mb" type="number" min="5" style="width:70px;display:none" placeholder="MB">
+  <label><input id="f-share" type="checkbox"> also small share copy</label>
+  <button id="b-pdf" class="pri">Make PDF</button>
+  <a id="a-pdf" class="btn" style="display:none" target="_blank">Open PDF</a>
+</div>
+<div id="main">
+  <aside id="pages"></aside>
+  <section id="stage">
+    <div id="pbar"></div>
+    <div id="pagewrap"></div>
+  </section>
+  <aside id="side">
+    <div class="sec" id="insp"></div>
+    <details class="sec" id="stylepanel"><summary>Style: borders, mat, page</summary>
+      <div class="row"><label>Border</label><select id="s-border"><option value="">theme default</option><option>none</option><option>thin</option><option>thick</option><option>double</option><option>keyline</option><option>corners</option></select>
+        <input id="s-bcol" type="color" value="#b8913a" title="Border colour"><button id="s-bcol0" title="Use the theme colour">auto</button></div>
+      <div class="row"><label>Mat width</label><input id="s-mat" type="range" min="0" max="12" step="0.5" value="2.2"><span id="s-mat-v" class="note">2.2</span></div>
+      <div class="row"><label>Mat colour</label><input id="s-matcol" type="color" value="#ffffff"><button id="s-matcol0">auto</button></div>
+      <div class="row"><label>Rounding</label><input id="s-rad" type="range" min="0" max="10" step="0.5" value="0"><span id="s-rad-v" class="note">0</span></div>
+      <div class="row"><label>Shadow</label><input id="s-shadow" type="checkbox"> <label style="width:auto">Page frame</label><input id="s-frame" type="checkbox" checked></div>
+      <div class="row"><label>Page colour</label><input id="s-bg" type="color" value="#ffffff"><button id="s-bg0">auto</button></div>
+      <div class="note">Changes apply to every page at once. Select one photo to give it its own border.</div>
+    </details>
+    <div class="sec"><h4>Photos</h4>
+      <div class="row"><select id="l-filter"><option value="all">All photos</option><option value="unused">Not placed</option><option value="dups">Left out</option></select>
+      <select id="l-sort"><option value="time">By time</option><option value="rating">By rating</option></select></div>
+      <div id="libact" class="row"></div></div>
+    <div id="lib"></div>
+  </aside>
+</div>
+<div id="toast"></div>
+<script>window.ALBUM_TOKEN="__TOKEN__";window.ALBUM_BASE="__BASE__";window.ALBUM_WEB="__WEB__";</script>
+<script src="/static/core.js"></script>
+<script src="/static/app.js"></script>
+</body></html>
