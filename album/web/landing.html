@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Photo Album Creator</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/static/style.css">
+<style>
+body{display:block;overflow:auto}
+.wrap{max-width:780px;margin:0 auto;padding:26px 18px 60px}
+h1{margin:.2em 0 .1em;font-size:26px}.lead{color:var(--mute);margin:0 0 18px}
+#drop{border:2px dashed var(--line);border-radius:12px;padding:34px 16px;text-align:center;background:#202228;cursor:pointer}
+#drop.over{border-color:var(--acc);background:#2a2c32}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:16px 0}
+.grid label{display:flex;flex-direction:column;gap:4px;color:var(--mute)}
+.bar{height:10px;background:#333;border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;width:0;background:var(--acc)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:14px 0}
+.small{font-size:12px;color:var(--mute)}
+</style></head>
+<body><div class="wrap">
+<h1>Photo Album Creator</h1>
+<p class="lead">Upload your trip photos. It rates them, leaves out screenshots and duplicates, lays out print-ready pages, and lets you edit. Free.</p>
+<div id="drop"><b>Drop your photos or a whole folder here</b><br><span class="small">JPG, PNG, HEIC. Videos are ignored.</span><br><br>
+  <button id="pick">Choose photos</button> <button id="pickdir">Choose a folder</button>
+  <input id="f1" type="file" multiple accept=".jpg,.jpeg,.png,.heic,.heif,.json" hidden>
+  <input id="f2" type="file" webkitdirectory multiple hidden></div>
+<div id="sum" class="small" style="margin-top:8px"></div>
+<div class="grid">
+  <label>Album title<input id="title" value="Our Trip" maxlength="80"></label>
+  <label>Paper<select id="paper"><option>A4</option><option>A3</option><option>A5</option><option>A4L</option><option>SQ30</option><option>12x12in</option></select></label>
+  <label>Leave out junk<select id="junk"><option>normal</option><option>light</option><option>strict</option><option>off</option></select></label>
+  <label>Theme<select id="theme"><option value="auto">Auto (match my photos)</option><option>floral</option><option>wedding</option><option>heritage</option><option>polaroid</option><option>y2k</option><option>film</option><option>minimal</option></select></label>
+  <label id="codewrap" style="display:none">Access code<input id="code" type="password"></label>
+</div>
+<button id="go" class="pri" disabled>Upload and build my album</button>
+<div id="prog" class="box" style="display:none"><div id="pmsg">Starting...</div><div class="bar"><i id="pbar"></i></div><div id="perr" class="bad"></div></div>
+<div class="box small"><b>Privacy:</b> your photos are stored on this free server only while you work. They are deleted automatically after <span id="ttl">6</span> hours or when you press "Delete my data" in the editor. For photos you do not want on a server, use the version that runs on your own computer.<br><br>
+<b>Continue an earlier album:</b> choose your photos again together with the <code>album.json</code> you saved from the editor.</div>
+<div class="small" id="lim"></div>
+</div><script src="/static/landing.js"></script></body></html>
