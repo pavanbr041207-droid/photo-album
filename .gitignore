@@ -6,3 +6,8 @@ __pycache__/
 album_data/
 *.pdf
 .DS_Store
+
+# Android build output and signing key: never commit
+android/out/
+*.keystore
+keystore-password.txt
