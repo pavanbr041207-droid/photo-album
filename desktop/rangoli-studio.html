@@ -1,0 +1,76 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Rangoli Studio</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src blob: data:">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;height:100vh;display:flex;flex-direction:column;background:#1b1630;color:#fff8ec;font:14px system-ui}
+header,#tools{display:flex;gap:8px;padding:10px;flex-wrap:wrap;align-items:center}
+h1{font:700 22px Georgia,serif;color:#f2a900;margin:0 auto 0 0}
+button,label.b{background:#2a2347;color:#fff8ec;border:0;border-radius:20px;padding:8px 14px;cursor:pointer;font:inherit}
+.on,.gold{background:#f2a900!important;color:#1b1630!important}
+main{flex:1;overflow:auto;display:flex;min-height:0}canvas{margin:auto;touch-action:none;cursor:crosshair}
+input[type=range]{width:110px}input[type=file]{display:none}#sheet{display:none}
+@media print{@page{size:A4;margin:8mm}body{display:block;height:auto;background:#fff}header,#tools,main{display:none}
+#sheet{display:block}.pg{display:grid;grid-template:repeat(2,136mm)/repeat(2,1fr);gap:4mm;break-after:page}
+.pg img{width:100%;height:100%;object-fit:contain;min-height:0}}
+</style></head><body>
+<header><h1>Rangoli Studio</h1>
+<label class="b gold">Open photo<input type="file" id="open" accept="image/*"></label>
+<label class="b">Make album PDF<input type="file" id="album" accept="image/*" multiple></label>
+<button id="undo">Undo ⌘Z</button><button id="save" class="gold">Save ⌘S</button></header>
+<div id="tools">
+<button data-t="pencil" class="on">Pencil</button><button data-t="marker">Marker</button><button data-t="eraser">Eraser</button><button data-t="text">Text</button><button data-t="crop">Crop</button>
+<input type="color" id="color" value="#f2a900">Size<input type="range" id="size" min="2" max="60" value="10">
+<button id="rot">Rotate</button><button id="mir">Mirror</button>
+Light<input type="range" class="adj" min="50" max="150" value="100">Contrast<input type="range" class="adj" min="50" max="150" value="100">Colour<input type="range" class="adj" min="0" max="200" value="100">Warmth<input type="range" class="adj" min="0" max="60" value="0"><button id="apply">Apply</button>
+<button data-l="100,100,0,0">B&amp;W</button><button data-l="95,100,80,45">Mehendi</button><button data-l="105,120,140,10">Festive</button>
+Zoom<input type="range" id="zoom" min="10" max="300" value="100"></div>
+<main><canvas id="view" width="0" height="0"></canvas></main><div id="sheet"></div>
+<script>
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+const view=$('#view'),g=view.getContext('2d');
+let base,ink,hist=[],tool='pencil',last,start,box,dirty=false;
+if(!('filter' in g))alert('Adjust and filters need Google Chrome.');
+const make=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+const copy=c=>{const n=make(c.width,c.height);n.getContext('2d').drawImage(c,0,0);return n};
+const css=()=>{const [b,c,s,w]=all('.adj').map(e=>e.value);return `brightness(${b}%) contrast(${c}%) saturate(${s}%) sepia(${w}%)`};
+function fit(){if(!base)return;const m=$('main'),k=Math.min(m.clientWidth/base.width,m.clientHeight/base.height)*$('#zoom').value/100;view.style.width=base.width*k+'px';view.style.height=base.height*k+'px'}
+function draw(){if(!base)return;if(view.width!==base.width||view.height!==base.height){view.width=base.width;view.height=base.height;fit()}
+ g.clearRect(0,0,view.width,view.height);g.filter=css();g.drawImage(base,0,0);g.filter='none';g.drawImage(ink,0,0);
+ if(box){g.lineWidth=view.width/300;g.strokeStyle='#f2a900';g.strokeRect(...box)}}
+function keep(){hist.push([base,ink]);if(hist.length>8)hist.shift();dirty=true}
+function undo(){if(hist.length){[base,ink]=hist.pop();draw()}}
+function filter(f){if(!base)return;keep();const n=make(base.width,base.height),x=n.getContext('2d');x.filter=f;x.drawImage(base,0,0);base=n;draw()}
+function turn(rot){if(!base)return;keep();[base,ink]=[base,ink].map(c=>{const n=make(rot?c.height:c.width,rot?c.width:c.height),x=n.getContext('2d');
+ if(rot){x.translate(n.width,0);x.rotate(Math.PI/2)}else{x.translate(n.width,0);x.scale(-1,1)}x.drawImage(c,0,0);return n});draw()}
+const load=(file,max)=>createImageBitmap(file,{imageOrientation:'from-image'}).then(i=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=make(Math.round(i.width*k),Math.round(i.height*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);i.close();return c});
+async function open(f){if(!f||dirty&&!confirm('Discard unsaved changes?'))return;
+ try{base=await load(f,4000)}catch(e){return alert('Cannot read this photo. Convert HEIC to JPG first.')}
+ ink=make(base.width,base.height);hist=[];dirty=false;view.width=0;draw()}
+$('#open').onchange=e=>{open(e.target.files[0]);e.target.value=''};
+$('main').ondragover=e=>e.preventDefault();$('main').ondrop=e=>{e.preventDefault();open(e.dataTransfer.files[0])};
+const at=e=>{const r=view.getBoundingClientRect();return[(e.clientX-r.left)*view.width/r.width,(e.clientY-r.top)*view.height/r.height]};
+function stroke(a,b){const x=ink.getContext('2d'),u=Math.max(ink.width,ink.height)/1000;x.save();x.lineCap='round';
+ x.lineWidth=$('#size').value*u*(tool==='pencil'?1:2.5);x.strokeStyle=$('#color').value;x.globalAlpha=tool==='marker'?.25:1;
+ if(tool==='eraser')x.globalCompositeOperation='destination-out';x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke();x.restore();draw()}
+view.onpointerdown=e=>{if(!base)return;view.setPointerCapture(e.pointerId);const p=at(e);
+ if(tool==='text'){const t=prompt('Text');if(!t)return;keep();ink=copy(ink);const x=ink.getContext('2d');
+  x.font=`bold ${(+$('#size').value+30)*Math.max(ink.width,ink.height)/1000}px Georgia`;x.fillStyle=$('#color').value;x.textAlign='center';x.fillText(t,...p);return draw()}
+ if(tool==='crop'){start=p;return}keep();ink=copy(ink);last=p;stroke(p,p)};
+view.onpointermove=e=>{if(start){const p=at(e);box=[Math.min(start[0],p[0]),Math.min(start[1],p[1]),Math.abs(p[0]-start[0]),Math.abs(p[1]-start[1])];draw()}else if(last){const p=at(e);stroke(last,p);last=p}};
+view.onpointerup=view.onpointercancel=()=>{last=start=null;if(!box)return;const [x,y,w,h]=box.map(Math.round);box=null;
+ if(w>20&&h>20){keep();[base,ink]=[base,ink].map(c=>{const n=make(w,h);n.getContext('2d').drawImage(c,-x,-y);return n})}draw()};
+function save(){if(!base)return;const n=copy(base);n.getContext('2d').drawImage(ink,0,0);
+ n.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`rangoli-${Date.now()}.jpg`;a.click();dirty=false},'image/jpeg',.95)}
+all('[data-t]').forEach(b=>b.onclick=()=>{tool=b.dataset.t;all('[data-t]').forEach(x=>x.classList.toggle('on',x===b))});
+all('[data-l]').forEach(b=>b.onclick=()=>{const [br,c,s,w]=b.dataset.l.split(',');filter(b.textContent==='B&W'?'grayscale(1)':`brightness(${br}%) contrast(${c}%) saturate(${s}%) sepia(${w}%)`)});
+const reset=()=>all('.adj').forEach(e=>e.value=e.defaultValue);
+all('.adj').forEach(e=>e.oninput=draw);$('#apply').onclick=()=>{const f=css();reset();filter(f)};
+$('#rot').onclick=()=>turn(true);$('#mir').onclick=()=>turn(false);$('#zoom').oninput=fit;onresize=fit;
+$('#undo').onclick=undo;$('#save').onclick=save;
+onkeydown=e=>{if(!(e.metaKey||e.ctrlKey))return;if(e.key==='z'){e.preventDefault();undo()}if(e.key==='s'){e.preventDefault();save()}};
+onbeforeunload=e=>{if(dirty)e.preventDefault()};
+$('#album').onchange=async e=>{const files=[...e.target.files].slice(0,100),s=$('#sheet');s.innerHTML='';let page,n=0,bad=0;
+ for(const f of files){try{const c=await load(f,1800),i=new Image();i.src=c.toDataURL('image/jpeg',.9);await i.decode();
+  if(n%4===0){page=document.createElement('div');page.className='pg';s.append(page)}page.append(i);n++}catch(x){bad++}}
+ e.target.value='';if(bad)alert(bad+' photos could not be read');if(n)print()};
+</script></body></html>
